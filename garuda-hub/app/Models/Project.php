@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Project extends Model
 {
@@ -38,7 +39,13 @@ class Project extends Model
         return $this->hasMany(Bid::class);
     }
 
-        // Lelang terbuka: status terbuka dan batas lelang belum lewat
+    // Satu rating untuk proyek ini
+    public function rating(): HasOne
+    {
+        return $this->hasOne(Rating::class);
+    }
+
+    // Lelang terbuka: status terbuka dan batas lelang belum lewat
     public function isOpen(): bool
     {
         return $this->status === 'terbuka' && $this->batas_lelang->gte(today());

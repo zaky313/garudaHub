@@ -82,6 +82,43 @@
         @endif
     </div>
 
+    @php
+        $winningBid = $project->bids->firstWhere('is_winner', true);
+    @endphp
+
+    @if ($project->rating || (auth()->check() && auth()->id() === $project->client_id && $winningBid))
+        <div class="card">
+            <h3>Rating Developer</h3>
+
+            @if ($project->rating)
+                <p><strong>Skor:</strong> {{ $project->rating->score }} / 5</p>
+                <p><strong>Developer:</strong> {{ $project->rating->developer->nama ?? '-' }}</p>
+                <p><strong>Ulasan:</strong> {{ $project->rating->review ?: '-' }}</p>
+            @else
+                <form method="POST" action="{{ route('projects.ratings.store', $project) }}">
+                    @csrf
+
+                    <label>Skor (1 - 5)</label>
+                    <select name="score" required>
+                        <option value="">Pilih skor</option>
+                        @for ($i = 1; $i <= 5; $i++)
+                            <option value="{{ $i }}" {{ old('score') == $i ? 'selected' : '' }}>
+                                {{ $i }}
+                            </option>
+                        @endfor
+                    </select>
+                    @error('score') <div class="error">{{ $message }}</div> @enderror
+
+                    <label>Ulasan (opsional)</label>
+                    <textarea name="review" rows="3" maxlength="1000">{{ old('review') }}</textarea>
+                    @error('review') <div class="error">{{ $message }}</div> @enderror
+
+                    <p><button type="submit" class="btn">Kirim rating</button></p>
+                </form>
+            @endif
+        </div>
+    @endif
+
     @auth
         @can('create', App\Models\Bid::class)
             @if ($project->isOpen())
