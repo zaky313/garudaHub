@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
-use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
+// NIM: 252410102088
 class ProjectController extends Controller
 {
     public function index()
@@ -17,14 +18,16 @@ class ProjectController extends Controller
 
     public function create()
     {
-        $clients = User::where('role', 'klien')->get();
+        Gate::authorize('create', Project::class);
 
-        return view('projects.create', compact('clients'));
+        return view('projects.create');
     }
 
     public function store(Request $request)
     {
-        Project::create($this->validated($request));
+        Gate::authorize('create', Project::class);
+
+        $request->user()->projects()->create($this->validated($request));
 
         return redirect()->route('projects.index')
             ->with('success', 'Proyek berhasil dibuat.');
@@ -36,20 +39,21 @@ class ProjectController extends Controller
             'client',
             'bids' => fn ($q) => $q->with('developer')->orderByDesc('is_winner')->orderBy('harga'),
         ]);
-        $developers = User::where('role', 'developer')->get();
 
-        return view('projects.show', compact('project', 'developers'));
+        return view('projects.show', compact('project'));
     }
 
     public function edit(Project $project)
     {
-        $clients = User::where('role', 'klien')->get();
+        Gate::authorize('update', $project);
 
-        return view('projects.edit', compact('project', 'clients'));
+        return view('projects.edit', compact('project'));
     }
 
     public function update(Request $request, Project $project)
     {
+        Gate::authorize('update', $project);
+
         $project->update($this->validated($request));
 
         return redirect()->route('projects.show', $project)
@@ -58,6 +62,8 @@ class ProjectController extends Controller
 
     public function destroy(Project $project)
     {
+        Gate::authorize('delete', $project);
+
         $project->delete();
 
         return redirect()->route('projects.index')
@@ -67,9 +73,8 @@ class ProjectController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'client_id'    => 'required|exists:users,id',
             'judul'        => 'required|string|max:200',
-            'deskripsi'    => 'required|string',
+            'deskripsi'    => 'required|string|max:5000',
             'kategori'     => 'required|string|max:50',
             'budget_min'   => 'required|integer|min:0',
             'budget_max'   => 'required|integer|gte:budget_min',

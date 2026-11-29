@@ -5,7 +5,11 @@
 @section('content')
     <div class="row">
         <h1>Daftar Proyek</h1>
-        <a class="btn" href="{{ route('projects.create') }}">+ Proyek Baru</a>
+        @auth
+            @can('create', App\Models\Project::class)
+                <a class="btn" href="{{ route('projects.create') }}">+ Proyek Baru</a>
+            @endcan
+        @endauth
     </div>
 
     @forelse ($projects as $project)
@@ -17,7 +21,7 @@
                 <span class="badge {{ $project->status }}">{{ $project->status }}</span>
             </div>
             <p class="muted">
-                Klien: {{ $project->client->nama }} |
+                Klien: {{ $project->client->nama ?? '-' }} |
                 Kategori: {{ $project->kategori }} |
                 Budget: Rp {{ number_format($project->budget_min, 0, ',', '.') }}
                 - Rp {{ number_format($project->budget_max, 0, ',', '.') }} |

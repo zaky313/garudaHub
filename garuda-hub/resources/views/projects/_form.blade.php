@@ -1,23 +1,13 @@
-<label>Klien</label>
-<select name="client_id">
-    @foreach ($clients as $client)
-        <option value="{{ $client->id }}" @selected(old('client_id', $project->client_id) == $client->id)>
-            {{ $client->nama }}
-        </option>
-    @endforeach
-</select>
-@error('client_id') <div class="error">{{ $message }}</div> @enderror
-
 <label>Judul</label>
-<input type="text" name="judul" value="{{ old('judul', $project->judul) }}">
+<input type="text" name="judul" value="{{ old('judul', $project->judul ?? '') }}">
 @error('judul') <div class="error">{{ $message }}</div> @enderror
 
 <label>Deskripsi</label>
-<textarea name="deskripsi" rows="4">{{ old('deskripsi', $project->deskripsi) }}</textarea>
+<textarea name="deskripsi" rows="4">{{ old('deskripsi', $project->deskripsi ?? '') }}</textarea>
 @error('deskripsi') <div class="error">{{ $message }}</div> @enderror
 
 <label>Kategori</label>
-<input type="text" name="kategori" value="{{ old('kategori', $project->kategori) }}">
+<input type="text" name="kategori" value="{{ old('kategori', $project->kategori ?? '') }}">
 @error('kategori') <div class="error">{{ $message }}</div> @enderror
 
 <label>Budget minimum (Rp)</label>
@@ -29,7 +19,7 @@
 @error('budget_max') <div class="error">{{ $message }}</div> @enderror
 
 <label>Batas lelang</label>
-<input type="date" name="batas_lelang" value="{{ old('batas_lelang', $project->batas_lelang?->format('Y-m-d')) }}">
+<input type="date" name="batas_lelang" value="{{ old('batas_lelang', isset($project) && $project->batas_lelang ? $project->batas_lelang->format('Y-m-d') : '') }}">
 @error('batas_lelang') <div class="error">{{ $message }}</div> @enderror
 
 <label>Status</label>
