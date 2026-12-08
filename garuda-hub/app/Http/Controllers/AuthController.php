@@ -20,11 +20,11 @@ class AuthController extends Controller
             'nama'     => 'required|string|max:100',
             'email'    => 'required|string|email|max:100|unique:users,email',
             'password' => 'required|string|min:8|max:72|confirmed',
-            // admin tidak boleh dipilih sendiri saat mendaftar
+
             'role'     => ['required', Rule::in(['klien', 'developer'])],
         ]);
 
-        // Password di-hash bcrypt otomatis lewat casts 'hashed' di model User
+
         $user = User::create($data);
 
         Auth::login($user);
@@ -52,7 +52,7 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        // Ganti ID sesi setelah login (cegah session fixation)
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('projects.index'))

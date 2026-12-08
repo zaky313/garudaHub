@@ -15,8 +15,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
-// Wajib login. Harus didaftarkan SEBELUM rute publik di bawah
-// supaya projects/create tidak dikira projects/{project}.
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -29,5 +28,5 @@ Route::middleware('auth')->group(function () {
     Route::post('projects/{project}/ratings', [RatingController::class, 'store'])->name('projects.ratings.store');
 });
 
-// Publik: hanya melihat
+
 Route::resource('projects', ProjectController::class)->only(['index', 'show']);
